@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bunny Christmas Express</title>
+  <meta name="description" content="Special delivery to Santa, with a little kiss.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&family=IM+Fell+DW+Pica:ital@0;1&family=Nanum+Pen+Script&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <div id="world">
+      <img id="background" alt="">
+      <img id="background-open" alt="">
+      <div id="prints"></div>
+      <div id="shadow"></div>
+      <img id="bunny" alt="">
+    </div>
+    <img id="ending-art" alt="">
+
+    <div id="post" aria-hidden="true">
+      <div class="env-back"></div><div class="env-flap"></div><div class="env-front"></div><div class="env-ribbon"></div>
+    </div>
+
+    <img id="kiss" alt="">
+
+    <section id="cam" aria-label="카메라 화면">
+      <video id="video" autoplay playsinline muted></video>
+      <div id="frost"></div>
+      <img id="kiss-side" alt="">
+      <p id="hint" role="status"></p>
+    </section>
+
+    <svg id="mark" viewBox="0 0 100 76" aria-hidden="true"><path d="M4 34C18 20 32 6 42 8C47 9 49 13 51 13C54 13 56 8 61 8C72 7 84 20 96 32C82 35 68 32 51 34C34 32 18 37 4 34Z"/><path d="M8 41C24 44 38 40 51 42C64 40 78 43 92 39C82 58 68 69 50 69C32 69 18 59 8 41Z"/></svg>
+
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <p id="caption" role="status"></p>
+
+    <form id="letter">
+      <svg class="mistletoe" viewBox="0 0 200 96" aria-hidden="true">
+        <g fill="#3d6b4c" stroke="#274c38" stroke-width="1.5"><path d="M98 34C66 28 38 42 22 70C54 72 84 62 98 34Z"/><path d="M102 34C134 28 162 42 178 70C146 72 116 62 102 34Z"/><path d="M97 38C78 48 68 68 70 92C90 82 102 62 97 38Z"/><path d="M103 38C122 48 132 68 130 92C110 82 98 62 103 38Z"/></g>
+        <g fill="#fffbee" stroke="#d4cbb0"><circle cx="92" cy="54" r="7"/><circle cx="107" cy="58" r="7"/><circle cx="99" cy="68" r="6"/></g>
+        <path d="M100 30C68 0 54 38 100 30C146 38 132 0 100 30ZM98 32L78 62L90 60L101 36L112 60L123 60L102 32Z" fill="#a51f2a"/><circle cx="100" cy="30" r="7" fill="#7d141e"/>
+      </svg>
+      <h1><label for="wish">Dear Santa...</label></h1>
+      <textarea id="wish" maxlength="300" required placeholder="산타 할아버지께 소원을 적어 주세요"></textarea>
+      <button id="send" type="submit">Send to Santa</button>
+      <label id="cam-choice"><input id="use-camera" type="checkbox" checked><span>카메라로 토끼 만나기<small>영상과 편지는 저장하거나 전송하지 않아요</small></span></label>
+    </form>
+
+    <section id="ending" aria-live="polite">
+      <p class="en">Your wish is on its way.<br>And here's a little love for you.</p>
+      <h2>Merry Christmas!</h2>
+      <p class="ko">당신의 소원은 산타에게 가는 중이에요.<br>그리고 당신에게는 작은 사랑을 남겨요.</p>
+      <button id="replay" type="button">Replay</button>
+    </section>
+
+    <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

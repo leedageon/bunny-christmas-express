@@ -22,9 +22,7 @@
     </div>
     <img id="ending-art" alt="">
 
-    <div id="post" aria-hidden="true">
-      <div class="env-back"></div><div class="env-flap"></div><div class="env-front"></div><div class="env-ribbon"></div>
-    </div>
+    <img id="post" src="assets/images/envelope.webp" alt="">
 
     <img id="kiss" alt="">
 
@@ -41,15 +39,10 @@
     <p id="caption" role="status"></p>
 
     <form id="letter">
-      <svg class="mistletoe" viewBox="0 0 200 96" aria-hidden="true">
-        <g fill="#3d6b4c" stroke="#274c38" stroke-width="1.5"><path d="M98 34C66 28 38 42 22 70C54 72 84 62 98 34Z"/><path d="M102 34C134 28 162 42 178 70C146 72 116 62 102 34Z"/><path d="M97 38C78 48 68 68 70 92C90 82 102 62 97 38Z"/><path d="M103 38C122 48 132 68 130 92C110 82 98 62 103 38Z"/></g>
-        <g fill="#fffbee" stroke="#d4cbb0"><circle cx="92" cy="54" r="7"/><circle cx="107" cy="58" r="7"/><circle cx="99" cy="68" r="6"/></g>
-        <path d="M100 30C68 0 54 38 100 30C146 38 132 0 100 30ZM98 32L78 62L90 60L101 36L112 60L123 60L102 32Z" fill="#a51f2a"/><circle cx="100" cy="30" r="7" fill="#7d141e"/>
-      </svg>
       <h1><label for="wish">Dear Santa...</label></h1>
       <textarea id="wish" maxlength="300" required placeholder="산타 할아버지께 소원을 적어 주세요"></textarea>
       <button id="send" type="submit">Send to Santa</button>
-      <label id="cam-choice"><input id="use-camera" type="checkbox" checked><span>카메라로 토끼 만나기<small>영상과 편지는 저장하거나 전송하지 않아요</small></span></label>
+      <label id="cam-choice"><input id="use-camera" type="checkbox" checked><span>카메라로 토끼 만나기<small>영상도 편지도 저장·전송하지 않아요</small></span></label>
     </form>
 
     <section id="ending" aria-live="polite">

@@ -11,6 +11,8 @@ const IMAGES = {
   kissSide: IMG + 'bunny-kiss-side.webp',  // 카메라 속 사용자를 따라다니는 토끼. 왼쪽을 보는 옆모습
   letter: IMG + 'bunny-letter.webp',       // 오른쪽을 보는 옆모습
   back: IMG + 'bunny-back.webp',
+  paper: IMG + 'letter-paper.webp',        // 편지지. style.css 에서 사용
+  envelope: IMG + 'envelope.webp',
 };
 const SOUNDS = { bgm: AUD + 'christmas-bgm.mp3', bells: AUD + 'bells.mp3', hop: AUD + 'snow-hop.mp3', kiss: AUD + 'kiss.mp3' };
 const NOSE = { x: .08, y: .445 };          // bunny-kiss-side 이미지 안에서 코끝의 위치(0~1)
@@ -266,16 +268,12 @@ async function foldLetter() {
   const spot = { x: view().x + Math.min(120, W / base * .24), y: 770 };
   const p = toScreen(spot.x, spot.y);
   gsap.set('#post', { x: c.x, y: c.y, scale: 1, autoAlpha: 0, rotation: 0 });
-  gsap.set('.env-flap', { rotationX: 180, zIndex: 0 });
-  gsap.set('.env-ribbon', { scale: 0 });
   await gsap.timeline()
-    .to('#letter', { scaleY: 150 / r.height, scaleX: 236 / r.width, duration: .65, ease: 'power2.inOut' })
-    .to('#post', { autoAlpha: 1, duration: .25 }, '-=.2')
-    .to('#letter', { autoAlpha: 0, duration: .2 })
-    .set('.env-flap', { zIndex: 2 })
-    .to('.env-flap', { rotationX: 0, duration: .4, ease: 'power2.in' }, '<')
-    .to('.env-ribbon', { scale: 1, duration: .35, ease: 'back.out(2)' })
-    .to('#post', { x: p.x, y: p.y, scale: .36 * p.s, rotation: -8, duration: .7, ease: 'power2.in' });
+    .to('#letter', { scaleY: 176 / r.height, scaleX: 236 / r.width, duration: .65, ease: 'power2.inOut' })
+    .fromTo('#post', { scale: .9 }, { autoAlpha: 1, scale: 1.08, duration: .3, ease: 'power2.out' }, '-=.15')
+    .set('#letter', { autoAlpha: 0 })
+    .to('#post', { scale: 1, duration: .25, ease: 'back.out(3)' })
+    .to('#post', { x: p.x, y: p.y, scale: .36 * p.s, rotation: -8, duration: .7, ease: 'power2.in' }, '+=.35');
   return spot;
 }
 

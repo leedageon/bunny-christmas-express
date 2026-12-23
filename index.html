@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&family=IM+Fell+DW+Pica:ital@0;1&family=Nanum+Pen+Script&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main id="stage">
@@ -28,6 +28,7 @@
 
     <section id="cam" aria-label="카메라 화면">
       <video id="video" autoplay playsinline muted></video>
+      <canvas id="mirror"></canvas>
       <div id="frost"></div>
       <img id="kiss-side" alt="">
       <p id="hint" role="status"></p>
@@ -55,6 +56,6 @@
     <button id="sound" type="button" aria-pressed="true">Sound on</button>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

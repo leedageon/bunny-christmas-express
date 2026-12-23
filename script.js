@@ -46,6 +46,7 @@ const toScreen = (x, y) => { const v = view(); return { x: W / 2 + (x - v.x) * v
 
 // ───────── 토끼 ─────────
 const bunny = { x: 0, y: 0, s: 1, h: 0, sq: 1, flip: 1, on: false };
+const small = () => W > H ? 1 : .75;   // 세로 화면에서는 토끼를 작게
 const setPose = (n) => { $('bunny').src = IMAGES[n]; };
 
 function drawWorld() {
@@ -202,7 +203,7 @@ $('sound').onclick = () => {
 // ───────── 얼굴 인식 (MediaPipe, 전부 브라우저 안에서 처리) ─────────
 let detectorReady, stream;
 const video = $('video');
-const face = { seen: false, x: 0, y: 0, w: 0, pucker: 0, side: 1 };   // side: 토끼가 있는 쪽. 1 오른쪽, -1 왼쪽
+const face = { seen: false, x: 0, y: 0, w: 0, mid: 0, pucker: 0, side: 1 };   // side: 토끼가 있는 쪽. 1 오른쪽, -1 왼쪽
 
 function loadDetector() {
   return detectorReady ??= (async () => {
@@ -233,6 +234,16 @@ function cameraMessage(e) {
   return (e.message || '카메라를 켜지 못했어요') + '. 토끼가 화면에 뽀뽀할게요';
 }
 
+const mirror = $('mirror').getContext('2d');
+function drawMirror() {
+  const c = mirror.canvas, d = Math.min(devicePixelRatio, 2), cw = Math.round(W * d), ch = Math.round(H * d);
+  if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  if (video.readyState < 2) return;
+  const s = Math.max(cw / video.videoWidth, ch / video.videoHeight), vw = video.videoWidth * s, vh = video.videoHeight * s;
+  mirror.setTransform(-1, 0, 0, 1, cw, 0);
+  mirror.drawImage(video, (cw - vw) / 2, (ch - vh) / 2, vw, vh);
+}
+
 let lastFrame = -1;
 function trackFace(detector) {
   if (video.readyState < 2 || video.currentTime === lastFrame) return;
@@ -240,7 +251,7 @@ function trackFace(detector) {
   const r = detector.detectForVideo(video, performance.now());
   const lm = r.faceLandmarks[0];
   if (!lm) { face.seen = false; return; }
-  // object-fit: cover + 좌우 반전을 거친 화면 좌표로 변환
+  // drawMirror 와 같은 꽉 채우기 + 좌우 반전을 거친 화면 좌표로 변환
   const s = Math.max(W / video.videoWidth, H / video.videoHeight), vw = video.videoWidth * s, vh = video.videoHeight * s;
   const at = (i) => ({ x: W - (lm[i].x * vw + (W - vw) / 2), y: lm[i].y * vh + (H - vh) / 2 });
   const right = [at(234), at(50)], left = [at(454), at(280)];   // [얼굴 옆선, 볼] - 화면에 보이는 방향 기준
@@ -249,6 +260,7 @@ function trackFace(detector) {
   face.x += (cheek.x + (side.x - cheek.x) * .25 - face.x) * k;
   face.y += (cheek.y + (side.y - cheek.y) * .25 - face.y) * k;
   face.w += (Math.hypot(side.x - other.x, side.y - other.y) - face.w) * k;
+  face.mid += ((side.x + other.x) / 2 - face.mid) * k;
   face.pucker = r.faceBlendshapes[0]?.categories.find(c => c.categoryName === 'mouthPucker')?.score ?? 0;
   face.seen = true;
 }
@@ -273,7 +285,7 @@ async function foldLetter() {
     .fromTo('#post', { scale: .9 }, { autoAlpha: 1, scale: 1.08, duration: .3, ease: 'power2.out' }, '-=.15')
     .set('#letter', { autoAlpha: 0 })
     .to('#post', { scale: 1, duration: .25, ease: 'back.out(3)' })
-    .to('#post', { x: p.x, y: p.y, scale: .36 * p.s, rotation: -8, duration: .7, ease: 'power2.in' }, '+=.35');
+    .to('#post', { x: p.x, y: p.y, scale: .36 * small() * p.s, rotation: -8, duration: .7, ease: 'power2.in' }, '+=.35');
   return spot;
 }
 
@@ -282,25 +294,30 @@ const FOLLOW_SECONDS = 10;   // 입술을 내밀지 않아도 이만큼 따라�
 async function kissWithCamera(detector) {
   const origin = toScreen(bunny.x, bunny.y - 100);
   const img = $('kiss-side'), mark = $('mark');
-  Object.assign(face, { seen: false, x: W * .5, y: H * .45, w: Math.min(W, H) * .4, pucker: 0, side: 1 });
+  Object.assign(face, { seen: false, x: W * .5, y: H * .45, w: Math.min(W, H) * .4, mid: W / 2, pucker: 0, side: 1 });
   // gap: 볼에서 떨어진 거리(얼굴 폭 기준), pull: 따라붙는 빠르기
   const chase = { x: W * 1.5, y: H * .5, gap: 6, pull: 2.6, turn: -1, tilt: 0, hop: 0, locked: false, marked: false };
 
   const follow = (t, ms) => {
+    drawMirror();
     trackFace(detector);
     const dt = Math.min(ms, 50) / 1000, c = chase;
     // 사용자가 화면 끝으로 가면 넓은 쪽으로 옮겨 앉습니다
     if (!c.locked && c.gap < 1) {
-      if (face.side > 0 && face.x > W * .68) face.side = -1;
-      else if (face.side < 0 && face.x < W * .32) face.side = 1;
+      if (face.side > 0 && face.mid > W * .6) face.side = -1;
+      else if (face.side < 0 && face.mid < W * .4) face.side = 1;
     }
+    // 좁은 휴대폰 화면에서는 얼굴을 덜 가리도록 화면 폭에 맞춰 작게
+    const size = Math.min(Math.max(face.w * 2.7, 160), W * .62, H * 1.2);
     const k = 1 - Math.exp(-dt * c.pull), px = c.x;
-    c.x += (face.x + face.side * face.w * c.gap - c.x) * k;
+    let tx = face.x + face.side * face.w * c.gap;
+    // 얼굴이 화면을 거의 채워도 토끼 머리는 화면 안에 남깁니다
+    if (!c.locked && c.gap < 1) tx = face.side > 0 ? Math.min(tx, W - size * .5) : Math.max(tx, size * .5);
+    c.x += (tx - c.x) * k;
     c.y += (face.y - c.y) * k;
     const speed = Math.abs(c.x - px) / dt / face.w;           // 초당 얼굴 폭 몇 개만큼 움직였나
     c.hop += (clamp(speed * .3, 0, .28) - c.hop) * Math.min(1, dt * 8);
     c.turn += (-face.side - c.turn) * Math.min(1, dt * 12);   // 언제나 사용자를 바라봅니다
-    const size = clamp(face.w * 2.7, 220, Math.max(W, H) * 1.2);
     const y = c.y - Math.abs(Math.sin(t * 9)) * c.hop * face.w;
     img.style.width = img.style.height = size + 'px';
     img.style.transformOrigin = `${NOSE.x * 100}% ${NOSE.y * 100}%`;
@@ -313,6 +330,7 @@ async function kissWithCamera(detector) {
     gsap.set('#cam', { autoAlpha: 1 });
     $('stage').classList.add('mirror');
     await gsap.fromTo('#cam', { clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` }, { clipPath: `circle(${R}px at ${origin.x}px ${origin.y}px)`, duration: .9, ease: 'power2.inOut' });
+    gsap.set('#cam', { clipPath: 'none' });   // 휴대폰을 돌려도 화면이 잘리지 않게
 
     // 얼굴을 찾을 때까지 최대 8초
     for (let i = 0; i < 80 && !face.seen; i++) { if (i === 8) $('hint').textContent = '얼굴을 화면 가운데에 보여 주세요'; await sleep(.1); }
@@ -341,7 +359,7 @@ async function kissWithCamera(detector) {
     captionOff();
     gsap.to(chase, { gap: 5, duration: .6, ease: 'power2.in' });
     gsap.to(mark, { opacity: 0, duration: .4, delay: .3 });
-    await gsap.to('#cam', { clipPath: `circle(0px at ${origin.x}px ${origin.y}px)`, duration: .8, delay: .25, ease: 'power2.inOut' });
+    await gsap.fromTo('#cam', { clipPath: `circle(${Math.hypot(W, H)}px at ${origin.x}px ${origin.y}px)` }, { clipPath: `circle(0px at ${origin.x}px ${origin.y}px)`, immediateRender: false, duration: .8, delay: .25, ease: 'power2.inOut' });
   } finally {
     gsap.ticker.remove(follow);
     gsap.set('#cam', { autoAlpha: 0 });
@@ -368,7 +386,7 @@ async function kissTheLens() {
 async function deliver(spot) {
   // 편지 물기
   setPose('hop'); bunny.flip = 1;
-  await hopTo({ x: spot.x - 105, y: 772, s: 1 }, 1, .5, 40);
+  await hopTo({ x: spot.x - 105 * small(), y: 772, s: small() }, 1, .5, 40);
   await gsap.to(bunny, { sq: .86, duration: .2 });
   setPose('letter'); gsap.set('#post', { autoAlpha: 0 });
   sfx('bells');
@@ -397,20 +415,20 @@ async function play(detector) {
   // 토끼 등장
   const v = view(), hw = W / v.s / 2;
   setPose('hop');
-  Object.assign(bunny, { x: v.x - hw - 150, y: 720, s: .72, h: 0, sq: 1, flip: 1, on: true });
+  Object.assign(bunny, { x: v.x - hw - 150, y: 720, s: .72 * small(), h: 0, sq: 1, flip: 1, on: true });
   caption('Here comes a bunny!');
   const stopX = spot.x - Math.min(230, hw * .85);
-  await hopTo({ x: stopX, y: 760, s: .95 }, W > H ? 5 : 3, .44);
+  await hopTo({ x: stopX, y: 760, s: .95 * small() }, W > H ? 5 : 3, .44);
   setPose('front');
   await sleep(.45);
   captionOff();
 
   // 뽀뽀
   setPose('approach');
-  await hopTo({ x: v.x, y: 850, s: 1.5 }, 2, .42, 50);
+  await hopTo({ x: v.x, y: 850, s: 1.5 * small() }, 2, .42, 50);
   await (detector ? kissWithCamera(detector) : kissTheLens());
   setPose('front');
-  Object.assign(bunny, { x: stopX, y: 770, s: 1 });
+  Object.assign(bunny, { x: stopX, y: 770, s: small() });
 
   await deliver(spot);
   await sleep(1.4);
